@@ -37,7 +37,7 @@ onMounted(() => {
 
 .main {
   flex: 1;
-  padding-top: 60px; /* Navbar height */
+  padding-top: 69px;
 }
 
 /* Page transitions */

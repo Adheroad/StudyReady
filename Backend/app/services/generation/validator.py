@@ -188,7 +188,7 @@ def validate_paper(paper_json: str | dict, pattern: dict) -> dict:
     return result
 
 
-def build_fix_prompt(validation_result: dict, original_json: str) -> str:
+def build_fix_prompt(validation_result: dict, original_json: str, section_blueprint: str = "") -> str:
     """
     Build a targeted fix prompt for the LLM to correct specific issues.
 
@@ -213,10 +213,13 @@ def build_fix_prompt(validation_result: dict, original_json: str) -> str:
         for fix in fixes:
             prompt += f"- {fix}\n"
 
+    if section_blueprint:
+        prompt += f"\nRequired blueprint:\n{section_blueprint}\n"
+
     prompt += (
         "\nReturn the COMPLETE corrected JSON paper. Do not leave out any sections "
         "or questions that were already correct.\n\n"
-        f"Original paper:\n{original_json[:3000]}"  # Truncate to save tokens
+        f"Original paper:\n{original_json}"
     )
 
     return prompt

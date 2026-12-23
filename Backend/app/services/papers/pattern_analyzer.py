@@ -471,10 +471,9 @@ def get_pattern(subject: str, class_level: str, db=None) -> dict:
             return pattern
 
     # 3. Fallback to defaults
-    class_map = {"X": "10", "XII": "12", "10": "10", "12": "12"}
-    normalized = class_map.get(class_level, class_level)
+    fallback_class = {"10": "X", "12": "XII"}.get(class_level, class_level)
     slug = re.sub(r"[^\w]", "_", subject.lower().strip())
-    fallback_key = f"{slug}_{class_level}"
+    fallback_key = f"{slug}_{fallback_class}"
 
     if fallback_key in DEFAULT_PATTERNS:
         logger.info("Using default pattern", key=fallback_key)

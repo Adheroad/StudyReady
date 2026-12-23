@@ -2,20 +2,23 @@
 
 import uuid
 from datetime import datetime
+from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
+from openai import APIStatusError
 from sqlalchemy import select
 
+from app.api.dependencies import get_current_user
 from app.api.deps import SessionDep, SettingsDep
 from app.api.schemas.paper_schemas import PaperGenerateRequest, PaperResponse
 from app.core.logging import get_logger
 from app.database.models import GeneratedPaper
 from app.services.generation.pipeline import generate_paper_pipeline
-# from app.services.export import generate_pdf, generate_docx
+
 
 logger = get_logger(__name__)
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
 
 EXPORT_DIR = "data/exports"
 
@@ -59,9 +62,17 @@ async def generate_paper(
             marks=marks,
             language=language,
         )
-    except Exception as e:
-        logger.error("Pipeline failed", error=str(e))
-        raise HTTPException(status_code=500, detail=f"Paper generation failed: {str(e)}")
+    except APIStatusError as exc:
+        logger.warning("Generation provider rejected request", provider_status=exc.status_code)
+        if exc.status_code == 402:
+            raise HTTPException(
+                status_code=503,
+                detail="Paper generation is unavailable because the provider credit limit was reached.",
+            ) from exc
+        raise HTTPException(status_code=502, detail="The generation provider is unavailable.") from exc
+    except Exception as exc:
+        logger.error("Pipeline failed", error_type=type(exc).__name__)
+        raise HTTPException(status_code=500, detail="Paper generation failed.") from exc
 
     content = generated_paper.formatted_content or ""
     return PaperResponse(
@@ -143,6 +154,9 @@ async def download_paper(paper_id: str, format: str = "pdf", db: SessionDep = No
             filename = f"{paper.subject}_{paper.id}.pdf".replace(" ", "_")
             filepath = f"{EXPORT_DIR}/{filename}"
 
+            from app.services.export.pdf import generate_pdf
+
+            Path(EXPORT_DIR).mkdir(parents=True, exist_ok=True)
             pdf_bytes = generate_pdf(
                 paper_content=paper.formatted_content,
                 subject=paper.subject,
@@ -169,6 +183,9 @@ async def download_paper(paper_id: str, format: str = "pdf", db: SessionDep = No
             filename = f"{paper.subject}_{paper.id}.docx".replace(" ", "_")
             filepath = f"{EXPORT_DIR}/{filename}"
 
+            from app.services.export.docx import generate_docx
+
+            Path(EXPORT_DIR).mkdir(parents=True, exist_ok=True)
             docx_bytes = generate_docx(
                 paper_content=paper.formatted_content,
                 subject=paper.subject,

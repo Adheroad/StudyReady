@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import require_admin
 from app.core.logging import get_logger
 from app.database.connection import get_db
 from app.services.ncert.scraper import (
@@ -73,7 +74,7 @@ async def get_books(target_class: str, subject: str | None = None):
     }
 
 
-@router.post("/ingest")
+@router.post("/ingest", dependencies=[Depends(require_admin)])
 async def trigger_ingestion(
     target_class: str,
     subject: str,

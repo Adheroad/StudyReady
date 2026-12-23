@@ -43,27 +43,27 @@ class TestGeminiVisionExtraction:
         assert result == []
 
     @pytest.mark.unit
-    def test_validate_extracted_questions_filters_empty(self):
+    def test__validate_questions_filters_empty(self):
         """Should filter out questions without text."""
-        from app.services.extraction.gemini_vision import validate_extracted_questions
+        from app.services.extraction.gemini_vision import _validate_questions
 
         questions = [
             {"question_text": "Valid question", "marks": 1},
             {"question_text": "", "marks": 1},
             {"marks": 1},  # No question_text
         ]
-        result = validate_extracted_questions(questions)
+        result = _validate_questions(questions)
 
         assert len(result) == 1
         assert result[0]["question_text"] == "Valid question"
 
     @pytest.mark.unit
-    def test_validate_extracted_questions_sets_defaults(self):
+    def test__validate_questions_sets_defaults(self):
         """Should set default values for missing fields."""
-        from app.services.extraction.gemini_vision import validate_extracted_questions
+        from app.services.extraction.gemini_vision import _validate_questions
 
         questions = [{"question_text": "Test question"}]
-        result = validate_extracted_questions(questions)
+        result = _validate_questions(questions)
 
         assert result[0]["marks"] == 1
         assert result[0]["question_type"] == "short"
@@ -75,18 +75,13 @@ class TestEmbeddings:
 
     @pytest.mark.asyncio
     async def test_generate_embedding_empty_text(self):
-        """Should return zeros for empty text."""
+        """Reject empty text before contacting the embedding provider."""
         from app.services.embeddings.gemini_embeddings import generate_embedding
-        
-        # Reset any mock state
+
         with patch("app.services.embeddings.gemini_embeddings._get_client") as mock_get:
-            mock_client = MagicMock()
-            mock_get.return_value = mock_client
-            
-            result = generate_embedding("")
-            
-            assert len(result) == 1536
-            assert all(v == 0.0 for v in result)
+            with pytest.raises(ValueError, match="empty text"):
+                generate_embedding("")
+            mock_get.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_generate_embedding_valid_text(self):

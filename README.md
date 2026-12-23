@@ -138,7 +138,7 @@ graph TD
 
 3.  **Start Services via Docker**
     ```bash
-    sudo docker compose up -d --build
+    sudo docker compose --env-file Backend/.env up -d --build
     ```
     (Using `sudo` ensures Docker has the necessary permissions.)
 
@@ -150,30 +150,26 @@ graph TD
 
 ## 💡 Usage Instructions
 
+Sign in via `POST /api/v1/auth/login` with JSON fields `email` and `password`. Set `STUDYREADY_TOKEN` to the returned access token before running the examples below. Generation and downloads require an active account. Extraction and NCERT ingestion require an administrator.
+
+For staging or production, set `ENVIRONMENT`, use a unique `JWT_SECRET_KEY` of at least 32 characters, and set `ADMIN_PASSWORD` to a unique password of at least 12 characters. The bootstrap password is used when the administrator account is first created. Rotating the signing secret invalidates existing sign-ins.
+
 ### 1. Ingesting Source Material (Admin)
 Before generating papers, you must populate the vector database with official questions.
 ```bash
-curl -X POST "http://localhost:8000/api/v1/admin/extract?subject=commercial%20art&grade=XII&limit=5"
+curl -X POST -H "Authorization: Bearer $STUDYREADY_TOKEN" "http://localhost:8000/api/v1/admin/extract?subject=commercial%20art&grade=XII&limit=5"
 ```
 
 ### 2. Generating a Question Paper
 Trigger the RAG-based generation pipeline:
 ```bash
-curl -X POST "http://localhost:8000/api/v1/papers/generate" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "subject": "Commercial Art",
-    "grade": "XII",
-    "year": "2025",
-    "total_marks": 36,
-    "language": "both"
-  }'
+curl -X POST -H "Authorization: Bearer $STUDYREADY_TOKEN" "http://localhost:8000/api/v1/papers/generate?subject=Commercial%20Art&target_class=12&marks=36&language=both"
 ```
 
 ### 3. Downloading the PDF
 Use the `paper_id` from the previous step to download:
 ```bash
-curl "http://localhost:8000/api/v1/papers/{paper_id}/download?format=pdf" -o paper.pdf
+curl -H "Authorization: Bearer $STUDYREADY_TOKEN" "http://localhost:8000/api/v1/papers/{paper_id}/download?format=pdf" -o paper.pdf
 ```
 
 ---
@@ -223,7 +219,7 @@ After saving, restart the containers:
 
 ```bash
 sudo docker compose down
-sudo docker compose up -d --build
+sudo docker compose --env-file Backend/.env up -d --build
 ```
 
 ---
@@ -246,8 +242,7 @@ sudo docker compose up -d --build
 ### Backend (Python/Pytest)
 ```bash
 cd Backend
-pytest tests/unit
-pytest tests/integration
+python -m pytest tests -q
 ```
 
 ### Frontend (Vite)

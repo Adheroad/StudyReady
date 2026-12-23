@@ -2,8 +2,9 @@
   <div class="login-page">
     <div class="login-container">
       <div class="login-card glass-card">
-        <h1 class="login-title">Welcome Back</h1>
-        <p class="login-subtitle">Sign in to your account</p>
+        <img class="brand-logo login-logo" src="/studyready-logo.png" alt="StudyReady" width="76" height="76" />
+        <h1 class="login-title">Sign in to StudyReady</h1>
+        <p class="login-subtitle">Use your StudyReady account to create and download papers.</p>
 
         <form @submit.prevent="handleSubmit" class="login-form">
           <div class="form-group">
@@ -13,6 +14,7 @@
               v-model="form.email"
               type="email"
               class="form-input"
+              autocomplete="username"
               placeholder="you@example.com"
               required
             />
@@ -25,13 +27,14 @@
               v-model="form.password"
               type="password"
               class="form-input"
+              autocomplete="current-password"
               placeholder="••••••••"
               required
               minlength="6"
             />
           </div>
 
-          <div v-if="error" class="form-error">
+          <div v-if="error" class="form-error" role="alert">
             {{ error }}
           </div>
 
@@ -97,12 +100,14 @@ async function handleSubmit() {
 
 .login-container {
   width: 100%;
-  max-width: 420px;
+  max-width: 480px;
 }
 
 .login-card {
-  padding: var(--space-2xl);
+  padding: clamp(1.25rem, 5vw, 3rem);
 }
+
+.login-logo { margin-bottom: 1rem; }
 
 .login-title {
   font-size: var(--font-size-3xl);

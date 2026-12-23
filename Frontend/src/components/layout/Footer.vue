@@ -2,8 +2,8 @@
   <footer class="footer">
     <div class="footer__container container">
       <div class="footer__brand">
-        <span class="footer__logo">📚 StudyReady</span>
-        <p class="footer__tagline">Getting you ready before you believe you are.</p>
+        <RouterLink to="/" class="footer__logo"><img class="brand-logo" src="/studyready-logo.png" alt="" width="44" height="44" /> StudyReady</RouterLink>
+        <p class="footer__tagline">Generate printable CBSE practice papers.</p>
       </div>
 
       <div class="footer__links">
@@ -48,6 +48,9 @@ const currentYear = new Date().getFullYear()
 }
 
 .footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
   font-size: var(--font-size-xl);
   font-weight: 700;
 }

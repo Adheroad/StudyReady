@@ -13,7 +13,7 @@ const routes = [
         path: '/',
         name: 'home',
         component: Landing,
-        meta: { theme: 'dark' }
+        meta: { theme: 'light' }
     },
     {
         path: '/generate',
@@ -70,7 +70,7 @@ router.beforeEach((to, from, next) => {
 
 // Update theme class on route change
 router.afterEach((to) => {
-    const theme = to.meta.theme || 'light'
+    const theme = localStorage.getItem('studyready-theme') === 'dark' ? 'dark' : 'light'
     document.body.className = `theme-${theme}`
 })
 

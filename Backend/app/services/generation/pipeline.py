@@ -153,7 +153,7 @@ def generate_paper_pipeline(
     class_map = {"10": "X", "12": "XII"}
     class_roman = class_map.get(target_class, target_class)
 
-    pattern = get_pattern(subject, target_class, db=db)
+    pattern = get_pattern(subject, target_class, db=db).copy()
     if marks > 0:
         # Override total marks but keep section ratios
         pattern["total_marks"] = marks
@@ -244,7 +244,7 @@ def generate_paper_pipeline(
         logger.warning("Validation failed, attempting fix", errors=validation["errors"])
 
         for attempt in range(2):
-            fix_prompt = build_fix_prompt(validation, raw_content)
+            fix_prompt = build_fix_prompt(validation, raw_content, section_blueprint)
             if not fix_prompt:
                 break
 

@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +14,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=True,
+        hide_input_in_errors=True,
         extra="ignore",  # Allow extra env vars like DB_PASSWORD
     )
 
@@ -55,6 +57,15 @@ class Settings(BaseSettings):
     # === Paths ===
     DATA_DIR: str = "data"
     LOG_DIR: str = "logs"
+
+    @model_validator(mode="after")
+    def validate_deployment_credentials(self) -> "Settings":
+        if self.ENVIRONMENT in {"production", "staging"}:
+            if self.JWT_SECRET_KEY == "studyready-secret-key-change-in-production" or len(self.JWT_SECRET_KEY.strip()) < 32:
+                raise ValueError("Set JWT_SECRET_KEY to a unique secret of at least 32 characters")
+            if self.ADMIN_PASSWORD == "changeme" or len(self.ADMIN_PASSWORD.strip()) < 12:
+                raise ValueError("Set ADMIN_PASSWORD to a unique password of at least 12 characters")
+        return self
 
 
 

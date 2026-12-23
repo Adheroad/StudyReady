@@ -2,7 +2,7 @@
   <nav class="navbar" :class="{ 'navbar--scrolled': isScrolled }">
     <div class="navbar__container container">
       <RouterLink to="/" class="navbar__logo">
-        <span class="navbar__logo-icon">📚</span>
+        <img class="brand-logo" src="/studyready-logo.png" alt="" width="44" height="44" />
         <span class="navbar__logo-text">StudyReady</span>
       </RouterLink>
 
@@ -27,12 +27,12 @@
             <Moon v-else />
           </button>
           <RouterLink to="/login" class="btn btn--primary">
-            Get Started
+            Sign in
           </RouterLink>
         </template>
       </div>
 
-      <button class="navbar__mobile-toggle" @click="mobileOpen = !mobileOpen">
+      <button class="navbar__mobile-toggle" @click="mobileOpen = !mobileOpen" aria-label="Toggle navigation" :aria-expanded="mobileOpen" aria-controls="mobile-nav">
         <span></span>
         <span></span>
         <span></span>
@@ -40,7 +40,7 @@
     </div>
 
     <!-- Mobile menu -->
-    <div class="navbar__mobile" :class="{ 'navbar__mobile--open': mobileOpen }">
+    <div id="mobile-nav" class="navbar__mobile" :class="{ 'navbar__mobile--open': mobileOpen }">
       <RouterLink to="/" class="navbar__mobile-link" @click="mobileOpen = false">Home</RouterLink>
       <RouterLink to="/pricing" class="navbar__mobile-link" @click="mobileOpen = false">Pricing</RouterLink>
       <RouterLink to="/about" class="navbar__mobile-link" @click="mobileOpen = false">About</RouterLink>
@@ -49,7 +49,7 @@
         <button @click="handleLogout" class="navbar__mobile-link">Logout</button>
       </template>
       <template v-else>
-        <RouterLink to="/login" class="navbar__mobile-link" @click="mobileOpen = false">Login</RouterLink>
+        <RouterLink to="/login" class="navbar__mobile-link" @click="mobileOpen = false">Sign in</RouterLink>
       </template>
     </div>
   </nav>
@@ -66,11 +66,13 @@ const router = useRouter()
 
 const isScrolled = ref(false)
 const mobileOpen = ref(false)
-const isDark = ref(true)
+const isDark = ref(localStorage.getItem('studyready-theme') === 'dark')
 
 function toggleTheme() {
   isDark.value = !isDark.value
-  document.body.className = isDark.value ? 'theme-dark' : 'theme-light'
+  const theme = isDark.value ? 'dark' : 'light'
+  localStorage.setItem('studyready-theme', theme)
+  document.body.className = `theme-${theme}`
 }
 
 function handleScroll() {
@@ -99,15 +101,14 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   z-index: var(--z-sticky);
-  padding: var(--space-md) 0;
-  transition: all var(--transition-base);
+  padding: .75rem 0;
+  background: var(--surface);
+  backdrop-filter: blur(var(--glass-blur));
+  border-bottom: 1px solid var(--glass-border-color);
 }
 
 .navbar--scrolled {
-  background: var(--surface);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border-bottom: 1px solid var(--glass-border-color);
+  box-shadow: var(--glass-shadow);
 }
 
 .navbar__container {
@@ -124,10 +125,6 @@ onUnmounted(() => {
   font-weight: 700;
 }
 
-.navbar__logo-icon {
-  font-size: 1.5em;
-}
-
 .navbar__links {
   display: flex;
   gap: var(--space-xl);
@@ -142,6 +139,7 @@ onUnmounted(() => {
 .navbar__link:hover,
 .navbar__link.router-link-active {
   opacity: 1;
+  color: var(--brand-ink);
 }
 
 .navbar__actions {
@@ -179,6 +177,7 @@ onUnmounted(() => {
 
 .btn--ghost:hover {
   opacity: 1;
+  color: var(--brand-ink);
 }
 
 .btn--icon {

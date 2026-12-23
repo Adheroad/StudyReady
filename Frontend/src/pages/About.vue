@@ -52,7 +52,7 @@
       <section class="about-cta glass-card">
         <h2>Ready to Get Started?</h2>
         <p>Join thousands of students preparing smarter with StudyReady.</p>
-        <RouterLink to="/login" class="btn btn--primary btn--large">
+        <RouterLink to="/generate" class="btn btn--primary btn--large">
           Start Free
         </RouterLink>
       </section>

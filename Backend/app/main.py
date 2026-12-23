@@ -31,12 +31,16 @@ async def lifespan(app: FastAPI):
         debug=settings.DEBUG,
     )
 
+    from sqlalchemy import text
+
+    with engine.begin() as conn:
+        conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+
     # Create tables (for development - use Alembic in production)
     Base.metadata.create_all(bind=engine)
     logger.debug("Database tables created")
     
     # Apply database schema patches if needed
-    from sqlalchemy import text
     try:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE generated_papers ADD COLUMN IF NOT EXISTS pattern_hash VARCHAR(64);"))
@@ -100,7 +104,7 @@ For complete workflow, see: [kickstart.md](https://github.com/yourusername/Study
     version="1.0.1",
     contact={
         "name": "StudyReady Team",
-        "url": "https://github.com/yourusername/StudyReady",
+        "url": "https://github.com/shhhivamm/StudyReady",
     },
     license_info={
         "name": "MIT",

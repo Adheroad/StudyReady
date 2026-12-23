@@ -59,7 +59,7 @@ Number questions continuously across sections (e.g., 1-8 for A, 9-13 for B, 14-1
 ## JSON Schema (FOLLOW EXACTLY)
 
 ```json
-{{{{
+{{
   "qp_code": "XX/1/1",
   "series": "AUTO",
   "set_num": "1",
@@ -83,7 +83,7 @@ Number questions continuously across sections (e.g., 1-8 for A, 9-13 for B, 14-1
     "इस प्रश्न-पत्र को पढ़ने के लिए 15 मिनट का समय दिया गया है।"
   ],
   "sections": [
-    {{{{
+    {{
       "name": "SECTION A",
       "title_en": "SECTION – A",
       "title_hi": "खण्ड – अ",
@@ -92,19 +92,19 @@ Number questions continuously across sections (e.g., 1-8 for A, 9-13 for B, 14-1
       "instruction_en": "...",
       "instruction_hi": "...",
       "questions": [
-        {{{{
+        {{
           "number": 1,
           "marks": 1,
           "text_en": "...",
           "text_hi": "...",
-          "options_en": [{{{{"label": "A", "text": "..."}}}}, ...],
-          "options_hi": [{{{{"label": "A", "text": "..."}}}}, ...],
+          "options_en": [{{"label": "A", "text": "..."}}],
+          "options_hi": [{{"label": "A", "text": "..."}}],
           "or_question": null
-        }}}}
+        }}
       ]
-    }}}}
+    }}
   ]
-}}}}
+}}
 ```
 
 Output strictly the raw JSON matching the schema above. Do NOT include markdown code fences or explanatory text.

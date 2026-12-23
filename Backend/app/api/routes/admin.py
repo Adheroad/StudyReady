@@ -1,13 +1,14 @@
 """Admin API routes for paper extraction and management."""
 
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends
 
+from app.api.dependencies import require_admin
 from app.api.deps import SessionDep, SettingsDep
 from app.core.logging import get_logger
 from app.services.extraction.paper_extraction import extract_papers_background
 
 logger = get_logger(__name__)
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.post("/extract")

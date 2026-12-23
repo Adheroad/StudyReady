@@ -2,9 +2,9 @@
   <div class="generate-page">
     <div class="container">
       <div class="generate-header">
-        <h1 class="generate-title">Generate Question Paper</h1>
+        <h1 class="generate-title">Create a question paper</h1>
         <p class="generate-subtitle">
-          Create a CBSE-compliant question paper in seconds
+          Choose the class, subject, marks and language.
         </p>
       </div>
 
@@ -27,9 +27,8 @@
               <label for="grade" class="form-label">Grade</label>
               <select id="grade" v-model="form.grade" class="form-select" required>
                 <option value="">Select grade</option>
-                <option value="XII">Class XII</option>
-                <option value="XI">Class XI</option>
-                <option value="X">Class X</option>
+                <option value="12">Class XII</option>
+                <option value="10">Class X</option>
               </select>
             </div>
           </div>
@@ -56,6 +55,7 @@
                   type="button"
                   class="form-toggle"
                   :class="{ active: form.language === 'en' }"
+                  :aria-pressed="form.language === 'en'"
                   @click="form.language = 'en'"
                 >
                   English
@@ -64,6 +64,7 @@
                   type="button"
                   class="form-toggle"
                   :class="{ active: form.language === 'hi' }"
+                  :aria-pressed="form.language === 'hi'"
                   @click="form.language = 'hi'"
                 >
                   Hindi
@@ -72,6 +73,7 @@
                   type="button"
                   class="form-toggle"
                   :class="{ active: form.language === 'both' }"
+                  :aria-pressed="form.language === 'both'"
                   @click="form.language = 'both'"
                 >
                   Both
@@ -80,7 +82,7 @@
             </div>
           </div>
 
-          <div v-if="error" class="form-error">
+          <div v-if="error" class="form-error" role="alert">
             {{ error }}
           </div>
 
@@ -89,13 +91,17 @@
             <FileDown v-else class="btn__icon" />
             {{ loading ? 'Generating...' : 'Generate Paper' }}
           </button>
+          <p v-if="loading" class="generate-subtitle" role="status">Building and checking your paper. This can take a few minutes.</p>
         </form>
 
         <!-- Success state -->
-        <div v-if="paperId" class="generate-success">
+        <div v-if="paperId" class="generate-success" role="status">
           <CheckCircle class="success-icon" />
-          <h3>Paper Generated Successfully!</h3>
-          <p>Your question paper is ready for download.</p>
+          <h3>{{ paperValidation?.valid === false ? 'Paper ready for review' : 'Paper Generated Successfully!' }}</h3>
+          <p v-if="paperValidation?.valid === false">
+            Check the paper before sharing. {{ paperValidation.errors?.[0] }}
+          </p>
+          <p v-else>Your question paper is ready for download.</p>
           <div class="success-actions">
             <button @click="downloadPaper('pdf')" class="btn btn--primary">
               <FileDown class="btn__icon" /> Download PDF
@@ -115,11 +121,12 @@ import { ref, reactive } from 'vue'
 import axios from 'axios'
 import { FileDown, Loader2, CheckCircle } from 'lucide-vue-next'
 
-const API_BASE = 'http://localhost:8000/api/v1'
+const API_BASE = '/api/v1'
 
 const loading = ref(false)
 const error = ref('')
 const paperId = ref(null)
+const paperValidation = ref(null)
 
 const form = reactive({
   subject: '',
@@ -134,17 +141,41 @@ async function handleGenerate() {
   paperId.value = null
 
   try {
-    const response = await axios.post(`${API_BASE}/papers/generate`, form)
+    const response = await axios.post(`${API_BASE}/papers/generate`, null, {
+      params: {
+        subject: form.subject,
+        target_class: form.grade,
+        marks: form.total_marks,
+        language: form.language,
+      },
+    })
+    paperValidation.value = response.data.validation
     paperId.value = response.data.paper_id
   } catch (err) {
-    error.value = err.response?.data?.detail || 'Failed to generate paper'
+    const detail = err.response?.data?.detail
+    error.value = typeof detail === 'string' ? detail : 'Could not generate the paper. Please try again.'
   } finally {
     loading.value = false
   }
 }
 
-function downloadPaper(format) {
-  window.open(`${API_BASE}/papers/${paperId.value}/download?format=${format}`, '_blank')
+async function downloadPaper(format) {
+  error.value = ''
+  try {
+    const response = await axios.get(`${API_BASE}/papers/${paperId.value}/download`, {
+      params: { format },
+      responseType: 'blob',
+    })
+    const url = URL.createObjectURL(response.data)
+    const link = document.createElement('a')
+    const filename = response.headers['content-disposition']?.match(/filename=([^;]+)/i)?.[1]
+    link.href = url
+    link.download = filename?.replace(/^"|"$/g, '') || `studyready-paper.${format}`
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch {
+    error.value = `Could not download the ${format.toUpperCase()} file. Please try again.`
+  }
 }
 </script>
 
@@ -159,6 +190,8 @@ function downloadPaper(format) {
 }
 
 .generate-title {
+  font-family: var(--font-display);
+  font-weight: 500;
   font-size: clamp(2rem, 4vw, 3rem);
   margin-bottom: var(--space-sm);
 }
@@ -311,7 +344,7 @@ function downloadPaper(format) {
 .success-icon {
   width: 60px;
   height: 60px;
-  color: #22c55e;
+  color: var(--success-text);
   margin-bottom: var(--space-lg);
 }
 

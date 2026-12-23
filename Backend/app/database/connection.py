@@ -3,15 +3,20 @@
 from typing import Generator
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from app.config import get_settings
 
 settings = get_settings()
 
+database_url = make_url(settings.DATABASE_URL)
+if database_url.drivername == "postgresql":
+    database_url = database_url.set(drivername="postgresql+psycopg2")
+
 # Create engine with connection pool settings for production
 engine = create_engine(
-    settings.DATABASE_URL,
+    database_url,
     pool_size=5,
     max_overflow=10,
     pool_pre_ping=True,  # Verify connections before use

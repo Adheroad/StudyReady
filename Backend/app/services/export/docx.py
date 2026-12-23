@@ -1,5 +1,6 @@
 """DOCX export service for CBSE question papers with precise layout matching."""
 
+import json
 import re
 from io import BytesIO
 from typing import Optional
@@ -115,7 +116,37 @@ def generate_docx(
     run.add_text(f"\t\t\tअधिकतम अंक: {total_marks} / Maximum Marks: {total_marks}")
 
     # --- Questions ---
-    lines = paper_content.split('\n')
+    try:
+        paper = json.loads(paper_content)
+    except json.JSONDecodeError:
+        paper = None
+
+    if isinstance(paper, dict):
+        for language in ("en", "hi"):
+            for section in paper.get("sections", []):
+                title = section.get(f"title_{language}")
+                if title:
+                    doc.add_heading(title, level=1)
+                for field in ("subtitle", "instruction"):
+                    text = section.get(f"{field}_{language}")
+                    if text:
+                        doc.add_paragraph(text)
+                for question in section.get("questions", []):
+                    text = question.get(f"text_{language}")
+                    if not text:
+                        continue
+                    doc.add_paragraph(f"{question['number']}. {text} [{question['marks']}]")
+                    for field in ("sub_points", "options"):
+                        for item in question.get(f"{field}_{language}") or []:
+                            doc.add_paragraph(str(item), style="List Bullet")
+                    alternative = question.get("or_question") or {}
+                    alternative_text = alternative.get(f"text_{language}")
+                    if alternative_text:
+                        doc.add_paragraph(f"{'OR' if language == 'en' else 'या'} — {alternative_text}")
+                        for item in alternative.get(f"sub_points_{language}") or []:
+                            doc.add_paragraph(str(item), style="List Bullet")
+
+    lines = [] if isinstance(paper, dict) else paper_content.splitlines()
     for line in lines:
         if line.startswith('## SECTION'):
             p = doc.add_paragraph(line)

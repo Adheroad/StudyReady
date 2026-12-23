@@ -2,24 +2,24 @@
 
 :root {
   /* Dark theme (landing page) */
-  --bg-dark: #0f0f1a;
-  --bg-dark-2: #1a1a2e;
-  --surface-dark: rgba(30, 30, 50, 0.7);
+  --bg-dark: #131127;
+  --bg-dark-2: #24203d;
+  --surface-dark: rgba(42, 32, 67, .78);
   
   /* Light theme (inner pages) */
-  --bg-light: #ffffff;
-  --bg-light-2: #f8f9fa;
-  --surface-light: rgba(67, 97, 238, 0.05);
+  --bg-light: #f5f0ff;
+  --bg-light-2: rgba(255, 255, 255, .72);
+  --surface-light: rgba(255, 255, 255, .68);
   
   /* Accent colors */
-  --accent-blue: #4361ee;
-  --accent-blue-hover: #3651d4;
+  --accent-blue: #6438bd;
+  --accent-blue-hover: #51289f;
   --accent-gold: #ffd60a;
   --accent-gold-hover: #e6c109;
   
   /* Translucent accents */
-  --accent-blue-t: rgba(67, 97, 238, 0.6);
-  --accent-blue-t-light: rgba(67, 97, 238, 0.1);
+  --accent-blue-t: rgba(100, 56, 189, 0.6);
+  --accent-blue-t-light: rgba(100, 56, 189, 0.1);
   --accent-gold-t: rgba(255, 214, 10, 0.4);
   --accent-gold-t-light: rgba(255, 214, 10, 0.1);
   
@@ -27,12 +27,12 @@
   --text-dark: #ffffff;
   --text-dark-muted: rgba(255, 255, 255, 0.7);
   --text-dark-subtle: rgba(255, 255, 255, 0.4);
-  --text-light: #1a1a2e;
-  --text-light-muted: rgba(26, 26, 46, 0.7);
-  --text-light-subtle: rgba(26, 26, 46, 0.4);
+  --text-light: #20183b;
+  --text-light-muted: rgba(32, 24, 59, 0.7);
+  --text-light-subtle: rgba(32, 24, 59, 0.4);
   
   /* Glass effects */
-  --glass-blur: 12px;
+  --glass-blur: 20px;
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-border-dark: rgba(0, 0, 0, 0.1);
   
@@ -40,7 +40,7 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.15);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2);
-  --shadow-glow-blue: 0 0 40px rgba(67, 97, 238, 0.3);
+  --shadow-glow-blue: 0 0 40px rgba(100, 56, 189, 0.3);
   --shadow-glow-gold: 0 0 40px rgba(255, 214, 10, 0.3);
   
   /* Spacing */
@@ -60,6 +60,7 @@
   --radius-full: 9999px;
   
   /* Typography */
+  --font-display: 'Manrope', var(--font-sans);
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -87,6 +88,15 @@
 
 /* Dark theme class */
 .theme-dark {
+  --brand-ink: #d8c7ff;
+  --paper: #fbf7ff;
+  --paper-text: #30224b;
+  --glass-shadow: 0 18px 55px rgba(5, 2, 18, .32);
+  --field-border: rgba(224, 209, 255, .24);
+  --error-text: #ffb4c1;
+  --success-text: #a0ebc6;
+  --scene: radial-gradient(ellipse at 10% 12%, #5e3d895c, transparent 52%),
+    radial-gradient(ellipse at 90% 30%, #193d6b93, transparent 52%), #131127;
   --bg: var(--bg-dark);
   --bg-2: var(--bg-dark-2);
   --surface: var(--surface-dark);
@@ -98,6 +108,16 @@
 
 /* Light theme class */
 .theme-light {
+  --brand-ink: #54279e;
+  --paper: #fdfaff;
+  --paper-text: #382657;
+  --glass-shadow: 0 18px 52px rgba(74, 47, 124, .12);
+  --field-border: rgba(75, 45, 128, .22);
+  --error-text: #a52346;
+  --success-text: #216243;
+  --scene: radial-gradient(ellipse at 6% 9%, #d6baff, transparent 49%),
+    radial-gradient(ellipse at 91% 21%, #bce9ff, transparent 48%),
+    radial-gradient(ellipse at 44% 96%, #f9d8ed, transparent 53%), #f6f1ff;
   --bg: var(--bg-light);
   --bg-2: var(--bg-light-2);
   --surface: var(--surface-light);

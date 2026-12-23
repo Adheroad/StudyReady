@@ -4,7 +4,6 @@ from pdfminer.layout import LAParams
 from files import delete_file, download2local, extract_zip2pdf
 import re
 import os
-import numpy as np
 
 
 
@@ -19,6 +18,8 @@ def ocr_from_images(pdf_path):
     Uses PaddleOCR 3.0 with robust error handling.
     """
     try:
+        import numpy as np
+
         images = convert_from_path(pdf_path, dpi=300)
         print(f"Found {len(images)} pages")
 
